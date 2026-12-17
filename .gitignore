@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+harness/work/
+harness/logs/current_instance.txt
+.pytest_cache/

@@ -1,0 +1,24 @@
+{
+  "_note": "FILL THIS IN after claiming a repo on the course sheet. Repo needs >=500 stars, a test suite, and 4 bug-fix PRs merged in the last 6 months that include regression tests. Delete this _note key when done.",
+  "claimed_repo": "https://github.com/OWNER/REPO",
+  "repo_url": "https://github.com/OWNER/REPO.git",
+  "stars_at_claim_time": 0,
+  "claimed_on": "2026-12-17",
+  "test_command": "python -m pytest -x -q",
+  "install_command": "pip install -e .",
+  "instances": [
+    {
+      "instance_id": "live-1",
+      "pr_url": "https://github.com/OWNER/REPO/pull/0",
+      "issue_url": "https://github.com/OWNER/REPO/issues/0",
+      "base_commit": "PARENT_COMMIT_SHA_OF_THE_PR",
+      "merged_at": "2026-00-00",
+      "issue_prompt": "Paste the GitHub issue title + body here.",
+      "test_patch_file": "manifests/live_patches/live-1.test.patch",
+      "tests_to_run": ["tests/test_something.py::test_regression"]
+    },
+    {"instance_id": "live-2", "pr_url": "", "issue_url": "", "base_commit": "", "merged_at": "", "issue_prompt": "", "test_patch_file": "manifests/live_patches/live-2.test.patch", "tests_to_run": []},
+    {"instance_id": "live-3", "pr_url": "", "issue_url": "", "base_commit": "", "merged_at": "", "issue_prompt": "", "test_patch_file": "manifests/live_patches/live-3.test.patch", "tests_to_run": []},
+    {"instance_id": "live-4", "pr_url": "", "issue_url": "", "base_commit": "", "merged_at": "", "issue_prompt": "", "test_patch_file": "manifests/live_patches/live-4.test.patch", "tests_to_run": []}
+  ]
+}

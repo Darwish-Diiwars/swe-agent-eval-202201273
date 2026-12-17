@@ -1,0 +1,3 @@
+datasets>=2.18
+openhands-ai
+pytest

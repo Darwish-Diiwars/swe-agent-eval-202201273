@@ -1,0 +1,39 @@
+# Ollama + reliability proxy. OpenHands itself runs on the host (it needs the host
+# Docker socket to spawn its sandbox container), pointed at the proxy on :8000.
+#
+# If you run Ollama natively on Windows instead, start only the proxy:
+#   docker compose up -d proxy     (and set UPSTREAM to http://host.docker.internal:11434)
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: swe-ollama
+    ports: ["11434:11434"]
+    volumes:
+      - ollama_models:/root/.ollama
+      - ./:/harness:ro          # so `ollama create -f /harness/Modelfile.8k` works
+    environment:
+      - OLLAMA_KEEP_ALIVE=30m
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+    restart: unless-stopped
+
+  proxy:
+    build:
+      context: ../intervention
+    container_name: swe-proxy
+    ports: ["8000:8000"]
+    environment:
+      - UPSTREAM=http://ollama:11434          # native Ollama: http://host.docker.internal:11434
+      - MW_ENABLE_LOOP=${MW_ENABLE_LOOP:-0}   # 0 = baseline (log only), 1 = intervention
+      - MW_ENABLE_TRUNC=${MW_ENABLE_TRUNC:-0}
+      - MW_MAX_OBS_CHARS=${MW_MAX_OBS_CHARS:-3000}
+      - MW_LOOP_REPEATS=${MW_LOOP_REPEATS:-3}
+      - LOG_PATH=/logs/proxy_log.jsonl
+      - CURRENT_INSTANCE_FILE=/logs/current_instance.txt
+    volumes:
+      - ./logs:/logs
+    depends_on: [ollama]
+    restart: unless-stopped
+
+volumes:
+  ollama_models:
