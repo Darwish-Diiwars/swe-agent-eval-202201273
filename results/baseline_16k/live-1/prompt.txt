@@ -1,0 +1,27 @@
+You are working in a git repository checked out at the buggy commit. Resolve the following GitHub issue by editing the source code (NOT the tests). First reproduce the bug, then fix it, then re-run the relevant tests. Do not ask questions; work autonomously and finish when the fix is in place.
+
+### ISSUE
+`parse_size` rejects "1EB" and "1EiB": the number group swallows the exa prefix
+
+`rotation="1EB"` raises `ValueError`, while `"1 EB"`, `"1PB"` and `"1GB"` all parse. In `parse_size` the number group `[e\+\-\.\d]+` runs with `re.I`, so it swallows the `E` of the exa prefix and `float("1E")` fails. The [`parse_size` docstring](https://github.com/Delgan/loguru/blob/e6fb410/loguru/_string_parsers.py#L105) promises '100MB' and '1.5TB' with case-insensitive units, and the [unit table](https://github.com/Delgan/loguru/blob/e6fb410/loguru/_string_parsers.py#L137) includes `e`, so '1EB' should parse the way '1PB' does.
+
+```python
+from loguru import logger
+
+for r in ["1 EB", "1EB", "1EiB", "1PB"]:
+    try:
+        logger.add("app.log", rotation=r)
+        print(repr(r), "ok")
+    except Exception as e:
+        print(repr(r), type(e).__name__ + ":", e)
+```
+
+```
+$ python -I repro.py        # master e6fb410 (0.8.0), Python 3.12.14, Linux
+'1 EB' ok
+'1EB' ValueError: Invalid float value while parsing size: '1E'
+'1EiB' ValueError: Invalid float value while parsing size: '1E'
+'1PB' ok
+```
+
+Nobody rotates at an exabyte, so the cost is small, but the error blames the number for a valid unit. Making the group lazy, `([e\+\-\.\d]+?)`, parses all four and still sends `"e KB"` and `"111.111.111 kb"` to the float error that `test_invalid_value_size_rotation` expects. With that one change, `pytest tests/test_filesink_rotation.py` reads 183 passed, 3 skipped. I can open it as a PR with a test row if you want the fix.

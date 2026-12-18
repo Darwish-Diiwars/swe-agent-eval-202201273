@@ -1,8 +1,10 @@
-# Ollama + reliability proxy. OpenHands itself runs on the host (it needs the host
-# Docker socket to spawn its sandbox container), pointed at the proxy on :8000.
-#
-# If you run Ollama natively on Windows instead, start only the proxy:
-#   docker compose up -d proxy     (and set UPSTREAM to http://host.docker.internal:11434)
+# Containerised inference + reliability-proxy stack (OpenHands <-> proxy <-> Ollama).
+#   docker compose up -d --build
+#   baseline proxy      -> http://localhost:8000/v1  (mitigations OFF, log only)
+#   intervention proxy  -> http://localhost:8001/v1  (loop breaker + observation compression ON)
+# NOTE: the reported experiments ran Ollama natively and the proxies with `uvicorn` inside WSL2 (see
+# harness/run_all.sh); this file is the equivalent containerised definition (UPSTREAM then points at
+# http://host.docker.internal:11434 if Ollama runs on the host instead of in the `ollama` service).
 services:
   ollama:
     image: ollama/ollama:latest
@@ -10,30 +12,40 @@ services:
     ports: ["11434:11434"]
     volumes:
       - ollama_models:/root/.ollama
-      - ./:/harness:ro          # so `ollama create -f /harness/Modelfile.8k` works
+      - ./:/harness:ro        # ollama create qwen25coder7b-16k -f /harness/Modelfile.16k
     environment:
       - OLLAMA_KEEP_ALIVE=30m
       - OLLAMA_NUM_PARALLEL=1
       - OLLAMA_MAX_LOADED_MODELS=1
-    restart: unless-stopped
 
-  proxy:
-    build:
-      context: ../intervention
-    container_name: swe-proxy
+  proxy_baseline:
+    build: ../intervention
+    container_name: swe-proxy-baseline
     ports: ["8000:8000"]
     environment:
-      - UPSTREAM=http://ollama:11434          # native Ollama: http://host.docker.internal:11434
-      - MW_ENABLE_LOOP=${MW_ENABLE_LOOP:-0}   # 0 = baseline (log only), 1 = intervention
-      - MW_ENABLE_TRUNC=${MW_ENABLE_TRUNC:-0}
-      - MW_MAX_OBS_CHARS=${MW_MAX_OBS_CHARS:-3000}
-      - MW_LOOP_REPEATS=${MW_LOOP_REPEATS:-3}
+      - UPSTREAM=http://ollama:11434
+      - MW_ENABLE_LOOP=0
+      - MW_ENABLE_TRUNC=0
       - LOG_PATH=/logs/proxy_log.jsonl
       - CURRENT_INSTANCE_FILE=/logs/current_instance.txt
-    volumes:
-      - ./logs:/logs
+    volumes: ["./logs:/logs"]
     depends_on: [ollama]
-    restart: unless-stopped
+
+  proxy_intervention:
+    build: ../intervention
+    container_name: swe-proxy-intervention
+    command: ["uvicorn", "proxy:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports: ["8001:8001"]
+    environment:
+      - UPSTREAM=http://ollama:11434
+      - MW_ENABLE_LOOP=1
+      - MW_ENABLE_TRUNC=1
+      - MW_MAX_OBS_CHARS=3000
+      - MW_LOOP_REPEATS=3
+      - LOG_PATH=/logs/proxy_log.jsonl
+      - CURRENT_INSTANCE_FILE=/logs/current_instance.txt
+    volumes: ["./logs:/logs"]
+    depends_on: [ollama]
 
 volumes:
   ollama_models:

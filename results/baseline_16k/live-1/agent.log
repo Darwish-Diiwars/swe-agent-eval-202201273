@@ -1,0 +1,26 @@
+[12/18/26 13:39:28] WARNING  No persistence_dir provided; falling   state.py:492
+                             back to InMemoryFileStore. EventLog                
+                             data will not persist across requests.             
+[12/18/26 13:39:28] INFO     Created new conversation               state.py:563
+                             7279dd45-153d-4833-b457-36e92fac2d02               
+[12/18/26 13:39:28] INFO     FileEditor initialized with cwd:      editor.py:105
+                             /home/darwish/swe-agent-eval-20220127              
+                             3/harness/work/ws/live-1                           
+[12/18/26 13:39:28] INFO     TmuxPanePool initialized:     tmux_pane_pool.py:140
+                             session=openhands-pool-None-3                      
+                             67e73ae-2699-4706-85d6-7556c8                      
+                             9f035d, max_panes=4                                
+[12/18/26 13:39:28] INFO     TerminalExecutor initialized (pool      impl.py:145
+                             mode) working_dir:                                 
+                             /home/darwish/swe-agent-eval-202201273/            
+                             harness/work/ws/live-1, username: None,            
+                             max_panes: 4                                       
+[12/18/26 13:39:28] INFO     Loaded 2 tools from spec                base.py:540
+/home/darwish/.venv/lib/python3.12/site-packages/openhands/sdk/llm/utils/telemetry.py:285: UserWarning: Cost calculation failed: This model isn't mapped yet. model=qwen25coder7b-16k, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+  warnings.warn(f"Cost calculation failed: {e}")
+/home/darwish/.venv/lib/python3.12/site-packages/openhands/sdk/llm/utils/telemetry.py:285: UserWarning: Cost calculation failed: This model isn't mapped yet. model=qwen25coder7b-16k, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+  warnings.warn(f"Cost calculation failed: {e}")
+/home/darwish/.venv/lib/python3.12/site-packages/openhands/sdk/llm/utils/telemetry.py:285: UserWarning: Cost calculation failed: This model isn't mapped yet. model=qwen25coder7b-16k, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+  warnings.warn(f"Cost calculation failed: {e}")
+/home/darwish/.venv/lib/python3.12/site-packages/openhands/sdk/llm/utils/telemetry.py:285: UserWarning: Cost calculation failed: This model isn't mapped yet. model=qwen25coder7b-16k, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+  warnings.warn(f"Cost calculation failed: {e}")
