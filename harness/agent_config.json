@@ -3,7 +3,7 @@
   "base_url": "http://localhost:8000/v1",
   "api_key": "ollama",
   "temperature": 0.0,
-  "max_iterations": 15,
+  "max_iterations": 10,
   "timeout_seconds": 2700,
   "command": ["{python}", "{root}/harness/openhands_runner.py", "--workspace", "{workspace}", "--prompt-file", "{prompt_file}", "--max-iter", "{max_iter}", "--traj-dir", "{trajectory_dir}"],
   "env": {

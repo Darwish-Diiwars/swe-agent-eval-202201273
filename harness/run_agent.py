@@ -83,11 +83,14 @@ def main():
     ap.add_argument("--config", default=str(ROOT / "harness" / "agent_config.json"))
     ap.add_argument("--only", nargs="*", help="run only these instance ids")
     ap.add_argument("--model", help="override model in config, e.g. openai/qwen25coder7b-16k")
+    ap.add_argument("--base-url", help="override LLM base_url (e.g. second proxy on :8001)")
     args = ap.parse_args()
 
     cfg = json.loads(Path(args.config).read_text())
     if args.model:
         cfg["model"] = args.model
+    if args.base_url:
+        cfg["base_url"] = args.base_url
     insts = normalize(ROOT / args.manifest if not Path(args.manifest).is_absolute() else Path(args.manifest))
     if args.only:
         insts = [i for i in insts if i["id"] in args.only]
