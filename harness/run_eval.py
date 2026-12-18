@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
 """Apply each agent patch + the hidden test patch on a fresh checkout and run the tests.
 
-    python harness/run_eval.py --manifest manifests/assigned_instances.json --condition baseline_8k \
-        --install-cmd "pip install -e ."
+    python harness/run_eval.py --manifest manifests/assigned_instances.json --condition baseline_8k
 
 Resolved = model patch applies AND every FAIL_TO_PASS / tests_to_run test passes AND (benchmark
 track) the PASS_TO_PASS tests still pass. Writes results/<condition>/<id>/eval.json + test.log and
 results/<condition>/eval_summary.json.
 
 LIMITATION (state it in the report): SWE-bench instances need version-specific environments. This
-script uses ONE venv per instance created from --install-cmd; pytest-based repos work best
-(requests, flask, pytest, sphinx...). Django/sympy use their own runners and are not handled here.
+script creates ONE uv venv per instance (default Python 3.9, needs `uv python install 3.9`) and runs a
+per-repo install command in it; only pytest-based repos are supported.
 """
 import argparse
 import json
 import shutil
 import subprocess
 import sys
-import venv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Best-effort per-repo install commands (override with --install-cmd). Inspect test.log if an install fails.
+INSTALL_DEFAULTS = {
+    "pytest-dev/pytest": "pip install -e '.[testing]'",
+    "pylint-dev/pylint": "pip install -e . pytest-benchmark pytest-timeout gitpython tomlkit",
+    "pallets/flask": "pip install -e . 'Werkzeug==2.3.7' 'Jinja2==3.0.1' 'itsdangerous==2.1.2' 'click==8.0.1' 'MarkupSafe==2.1.3'",
+    "Delgan/loguru": "pip install -e '.[dev]'",
+}
 WORK = ROOT / "harness" / "work" / "eval"
 
 
@@ -48,7 +53,7 @@ def load(manifest: Path):
     return items
 
 
-def evaluate(item, condition, install_cmd, p2p_cap):
+def evaluate(item, condition, install_cmd, p2p_cap, pyver):
     out = ROOT / "results" / condition / item["id"]
     patch = out / "model.patch"
     res = {"instance_id": item["id"], "condition": condition, "patch_applied": False,
@@ -87,13 +92,14 @@ def evaluate(item, condition, install_cmd, p2p_cap):
         return res
 
     venv_dir = ws / ".evalvenv"
-    venv.create(venv_dir, with_pip=True)
-    bindir = venv_dir / ("Scripts" if sys.platform == "win32" else "bin")
-    py = str(bindir / "python")
-    run([py, "-m", "pip", "install", "-q", "pytest"], cwd=ws)
+    rc, o = run(["uv", "venv", "--python", pyver, str(venv_dir)])
+    log.append(f"$ uv venv --python {pyver} -> rc={rc}\n{o[-500:]}")
+    py = str(venv_dir / "bin" / "python")
+    run(["uv", "pip", "install", "-q", "-p", py, "pytest"], cwd=ws)
     if install_cmd:
-        rc, o = run(install_cmd.replace("pip", f'"{py}" -m pip', 1), cwd=ws, shell=True)
-        log.append(f"$ {install_cmd} -> rc={rc}\n{o[-3000:]}")
+        cmd = install_cmd.replace("pip install", f'uv pip install -p "{py}"', 1)
+        rc, o = run(cmd, cwd=ws, shell=True)
+        log.append(f"$ {cmd} -> rc={rc}\n{o[-3000:]}")
 
     def pytest(ids):
         return run([py, "-m", "pytest", "-q", "-x", "--no-header", "-p", "no:cacheprovider", *ids], cwd=ws)
@@ -115,8 +121,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--condition", required=True)
-    ap.add_argument("--install-cmd", default="pip install -e .")
+    ap.add_argument("--install-cmd", default=None, help="override per-repo default install command")
     ap.add_argument("--p2p-cap", type=int, default=100, help="max PASS_TO_PASS tests to run (speed)")
+    ap.add_argument("--python", default="3.9", help="Python for the eval venv (old pytest/pylint need <=3.9)")
     args = ap.parse_args()
 
     mp = Path(args.manifest)
@@ -126,7 +133,9 @@ def main():
     for it in items:
         if not (ROOT / "results" / args.condition / it["id"]).exists():
             print(f"[miss] {it['id']} has no run artifacts"); continue
-        r = evaluate(it, args.condition, args.install_cmd, args.p2p_cap)
+        repo = it["repo_url"].split("github.com/")[-1].removesuffix(".git")
+        cmd = args.install_cmd or INSTALL_DEFAULTS.get(repo, "pip install -e .")
+        r = evaluate(it, args.condition, cmd, args.p2p_cap, args.python)
         (ROOT / "results" / args.condition / it["id"] / "eval.json").write_text(json.dumps(r, indent=2))
         summary[it["id"]] = r
         print(f"[{'PASS' if r['resolved'] else 'FAIL'}] {it['id']}  {r['note']}")
