@@ -81,7 +81,7 @@ def main():
             warns.append(f"PR #{n} merged {pr['merged_at']} (>6 months ago)")
         commit = api(f"repos/{a.repo}/commits/{pr['merge_commit_sha']}")
         base = commit["parents"][0]["sha"]
-        diff = api(f"repos/{a.repo}/pulls/{n}", accept="application/vnd.github.v3.diff")
+        diff = api(f"repos/{a.repo}/commits/{pr['merge_commit_sha']}", accept="application/vnd.github.v3.diff")  # same commit as base (parent[0]) -> consistent patch
         test_patch, gold, test_files = split_diff(diff)
         if not test_files:
             warns.append(f"PR #{n} has no test files in its diff (needs regression tests)")

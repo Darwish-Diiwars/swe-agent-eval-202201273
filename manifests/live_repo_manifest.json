@@ -1,7 +1,7 @@
 {
   "claimed_repo": "https://github.com/Delgan/loguru",
   "repo_url": "https://github.com/Delgan/loguru.git",
-  "stars_at_claim_time": 24195,
+  "stars_at_claim_time": 24198,
   "claimed_on": "2026-12-18",
   "install_command": "pip install -e '.[dev]'",
   "instances": [
