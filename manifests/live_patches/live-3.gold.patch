@@ -1,0 +1,20 @@
+diff --git a/loguru/_logger.py b/loguru/_logger.py
+index 39d41d6e..6220561e 100644
+--- a/loguru/_logger.py
++++ b/loguru/_logger.py
+@@ -2145,10 +2145,11 @@ def _log(self, level, from_decorator, options, message, args, kwargs):
+         process = current_process()
+         elapsed = current_datetime - start_time
+ 
+-        if exception:
+-            if isinstance(exception, BaseException):
+-                type_, value, traceback = (type(exception), exception, exception.__traceback__)
+-            elif isinstance(exception, tuple):
++        if isinstance(exception, BaseException):
++            type_, value, traceback = (type(exception), exception, exception.__traceback__)
++            exception = RecordException(type_, value, traceback)
++        elif exception:
++            if isinstance(exception, tuple):
+                 type_, value, traceback = exception
+             else:
+                 type_, value, traceback = sys.exc_info()

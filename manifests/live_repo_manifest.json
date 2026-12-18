@@ -1,24 +1,59 @@
 {
-  "_note": "FILL THIS IN after claiming a repo on the course sheet. Repo needs >=500 stars, a test suite, and 4 bug-fix PRs merged in the last 6 months that include regression tests. Delete this _note key when done.",
-  "claimed_repo": "https://github.com/OWNER/REPO",
-  "repo_url": "https://github.com/OWNER/REPO.git",
-  "stars_at_claim_time": 0,
-  "claimed_on": "2026-12-17",
-  "test_command": "python -m pytest -x -q",
-  "install_command": "pip install -e .",
+  "claimed_repo": "https://github.com/Delgan/loguru",
+  "repo_url": "https://github.com/Delgan/loguru.git",
+  "stars_at_claim_time": 24195,
+  "claimed_on": "2026-12-18",
+  "install_command": "pip install -e '.[dev]'",
   "instances": [
     {
       "instance_id": "live-1",
-      "pr_url": "https://github.com/OWNER/REPO/pull/0",
-      "issue_url": "https://github.com/OWNER/REPO/issues/0",
-      "base_commit": "PARENT_COMMIT_SHA_OF_THE_PR",
-      "merged_at": "2026-00-00",
-      "issue_prompt": "Paste the GitHub issue title + body here.",
+      "pr_url": "https://github.com/Delgan/loguru/pull/1552",
+      "issue_url": "https://github.com/Delgan/loguru/issues/1550",
+      "base_commit": "54a8986954c0d611606e7ce10f22a9c07192daeb",
+      "merged_at": "2026-11-24T22:50:59Z",
+      "issue_prompt": "`parse_size` rejects \"1EB\" and \"1EiB\": the number group swallows the exa prefix\n\n`rotation=\"1EB\"` raises `ValueError`, while `\"1 EB\"`, `\"1PB\"` and `\"1GB\"` all parse. In `parse_size` the number group `[e\\+\\-\\.\\d]+` runs with `re.I`, so it swallows the `E` of the exa prefix and `float(\"1E\")` fails. The [`parse_size` docstring](https://github.com/Delgan/loguru/blob/e6fb410/loguru/_string_parsers.py#L105) promises '100MB' and '1.5TB' with case-insensitive units, and the [unit table](https://github.com/Delgan/loguru/blob/e6fb410/loguru/_string_parsers.py#L137) includes `e`, so '1EB' should parse the way '1PB' does.\n\n```python\nfrom loguru import logger\n\nfor r in [\"1 EB\", \"1EB\", \"1EiB\", \"1PB\"]:\n    try:\n        logger.add(\"app.log\", rotation=r)\n        print(repr(r), \"ok\")\n    except Exception as e:\n        print(repr(r), type(e).__name__ + \":\", e)\n```\n\n```\n$ python -I repro.py        # master e6fb410 (0.8.0), Python 3.12.14, Linux\n'1 EB' ok\n'1EB' ValueError: Invalid float value while parsing size: '1E'\n'1EiB' ValueError: Invalid float value while parsing size: '1E'\n'1PB' ok\n```\n\nNobody rotates at an exabyte, so the cost is small, but the error blames the number for a valid unit. Making the group lazy, `([e\\+\\-\\.\\d]+?)`, parses all four and still sends `\"e KB\"` and `\"111.111.111 kb\"` to the float error that `test_invalid_value_size_rotation` expects. With that one change, `pytest tests/test_filesink_rotation.py` reads 183 passed, 3 skipped. I can open it as a PR with a test row if you want the fix.",
       "test_patch_file": "manifests/live_patches/live-1.test.patch",
-      "tests_to_run": ["tests/test_something.py::test_regression"]
+      "tests_to_run": [
+        "tests/test_string_parsers.py"
+      ]
     },
-    {"instance_id": "live-2", "pr_url": "", "issue_url": "", "base_commit": "", "merged_at": "", "issue_prompt": "", "test_patch_file": "manifests/live_patches/live-2.test.patch", "tests_to_run": []},
-    {"instance_id": "live-3", "pr_url": "", "issue_url": "", "base_commit": "", "merged_at": "", "issue_prompt": "", "test_patch_file": "manifests/live_patches/live-3.test.patch", "tests_to_run": []},
-    {"instance_id": "live-4", "pr_url": "", "issue_url": "", "base_commit": "", "merged_at": "", "issue_prompt": "", "test_patch_file": "manifests/live_patches/live-4.test.patch", "tests_to_run": []}
-  ]
+    {
+      "instance_id": "live-2",
+      "pr_url": "https://github.com/Delgan/loguru/pull/1573",
+      "issue_url": null,
+      "base_commit": "24e0d718e2447fd704629c50f42e1f763131b259",
+      "merged_at": "2026-12-07T21:24:31Z",
+      "issue_prompt": "Fix parse_time rejecting 12-hour times without space before AM/PM\n\n`parse_time()` in `loguru/_string_parsers.py` accepts optional whitespace before `am`/`pm` in its regex gate (`r\"^[\\d\\.\\:]+\\s*(?:[ap]m)?$\"`), but its `strptime` format list requires a single space (`\"%I %p\"`, `\"%I:%M %p\"`, `\"%I:%M:%S %p\"`, `\"%I:%M:%S.%f %p\"`). Because of that mismatch, valid 12-hour rotation strings without a space \u2014 such as `\"12am\"`, `\"1:30pm\"`, or `\"11:04:05pm\"` \u2014 raise `ValueError: Unrecognized format while parsing time`.\n\nThis normalizes whitespace before a trailing `am`/`pm` suffix before calling `strptime` (preserving the original input in error messages) and adds unit and file-sink rotation tests in `tests/test_string_parsers.py` and `tests/test_filesink_rotation.py`.\n\nAI disclosure: prepared with Gemini (AI-assisted); I reviewed the diff and ran the test suite (`pytest`: 1,769 passed, 52 skipped; `tests/typesafety`: 50 passed) and `ruff check`.",
+      "test_patch_file": "manifests/live_patches/live-2.test.patch",
+      "tests_to_run": [
+        "tests/test_filesink_rotation.py",
+        "tests/test_string_parsers.py"
+      ]
+    },
+    {
+      "instance_id": "live-3",
+      "pr_url": "https://github.com/Delgan/loguru/pull/1576",
+      "issue_url": null,
+      "base_commit": "5a371fa0ee42d884aaa761906bd4b842f6037c61",
+      "merged_at": "2026-12-09T21:40:17Z",
+      "issue_prompt": "Fix falsy BaseException instances being ignored by logger.opt(exception=...)\n\nIn `loguru/_logger.py`, `_log()` checks `if exception:` before `isinstance(exception, BaseException)`. When a `BaseException` subclass defines `__bool__` returning `False` (or `__len__` returning `0`), passing it explicitly via `logger.opt(exception=exc)` evaluates as falsy and silently drops the exception and traceback (`record[\"exception\"]` becomes `None`).\n\nThis checks `isinstance(exception, BaseException)` before `elif exception:` (mirroring the falsy-exception handling fixed for chained exceptions in #1567), while keeping `False`, `None`, `()`, `True`, and `exc_info` tuples behaving identically, and adds unit tests in `tests/test_opt.py`.\n\nAI disclosure: prepared with Gemini (AI-assisted); I reviewed the diff and ran the full test suite (`pytest`: 1,773 passed, 52 skipped; `tests/typesafety`: 50 passed) and `ruff check`.",
+      "test_patch_file": "manifests/live_patches/live-3.test.patch",
+      "tests_to_run": [
+        "tests/test_opt.py"
+      ]
+    },
+    {
+      "instance_id": "live-4",
+      "pr_url": "https://github.com/Delgan/loguru/pull/1560",
+      "issue_url": null,
+      "base_commit": "62f26a3c3ef33b59905699ab46387d3146522889",
+      "merged_at": "2026-11-29T11:05:30Z",
+      "issue_prompt": "Fix opt(colors=True) rejecting field names starting with an index or attribute\n\nCo-authored by AI assistant Claude Code.\n\nMessages logged with `logger.opt(colors=True)` are formatted by a re-implementation of `Formatter._vformat()`, which picked between automatic and manual field numbering from the whole field name. A field starting with an index or an attribute, such as `{[0]}` or `{.real}`, was therefore looked up under the empty key and raised `ValueError`, while the same message works without `colors=True` and with `str.format()`:\n\n    logger.info(\"{[0]}\", [1])                    # 1\n    logger.opt(colors=True).info(\"{[0]}\", [1])   # ValueError\n\nThe other direction differed too: `\"{0.real} {}\"` was accepted instead of failing like `str.format()` does.\n\nThe numbering is now decided from the first part of the field name, as `str.format()` does. I compared the plain and `colors=True` paths on 39 format strings: 9 differed before, none after. Added tests for valid and mixed numbering; 12 of the new cases fail without the change.\n\nRan the test suite (1765 passed; `tests/typesafety` was not usable here: mypy was not found, same on a clean checkout), black, ruff and typos on Python 3.12. Not run: pre-commit itself, tox, the docs build, other Python versions.",
+      "test_patch_file": "manifests/live_patches/live-4.test.patch",
+      "tests_to_run": [
+        "tests/test_opt.py"
+      ]
+    }
+  ],
+  "test_command": "python -m pytest -q"
 }
