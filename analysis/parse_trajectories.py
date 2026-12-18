@@ -8,8 +8,8 @@ Tokens/latency come from the proxy log (harness/logs/proxy_log.jsonl), tagged pe
 Classification is HEURISTIC: it proposes a label plus evidence (step index + snippet). You MUST
 manually review failure_taxonomy.csv and fill the `manual_label` column before using it in the report.
 
-OpenHands trajectory = JSON list of events. Agent events have "source":"agent" and an "action";
-environment events have "observation". Field names vary by version, so access is defensive.
+Trajectory = results/<cond>/<id>/trajectory/events.json, the raw OpenHands SDK event list
+(ActionEvent / ObservationEvent / MessageEvent / SystemPromptEvent ...), written by openhands_runner.py.
 """
 import argparse
 import csv
@@ -20,42 +20,61 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-LABELS = ["malformed_tool_call", "infinite_loop", "context_truncation", "hallucinated_symbol",
+LABELS = ["context_truncation_silent", "premature_stop_no_tool_call", "malformed_tool_call", "infinite_loop", "context_truncation", "hallucinated_symbol",
           "sandbox_env_error", "max_iterations_or_timeout", "wrong_fix_tests_fail", "empty_patch", "other"]
 
 
 def load_events(traj_dir: Path):
-    files = sorted(traj_dir.glob("*.json"))
-    for f in files:
+    """Raw OpenHands SDK events written by harness/openhands_runner.py (events.json)."""
+    f = traj_dir / "events.json"
+    if f.exists():
         try:
             d = json.loads(f.read_text())
+            if isinstance(d, list):
+                return d
         except Exception:
-            continue
-        if isinstance(d, dict):
-            d = d.get("history") or d.get("trajectory") or d.get("events") or []
-        if isinstance(d, list) and d:
-            return d
+            pass
     return []
 
 
 def ev_text(e):
-    parts = [str(e.get("message", "")), json.dumps(e.get("args", {}))[:600], str(e.get("content", ""))]
-    return " ".join(parts)
+    """Searchable text of an event; skip the huge system prompt and user turns (false positives)."""
+    if e.get("kind") == "SystemPromptEvent" or e.get("source") == "user":
+        return ""
+    return json.dumps(e, default=str)[:3000]
 
 
 def agent_actions(events):
-    """[(step_idx, action_signature)] for agent events that are real actions."""
+    """[(step_idx, action_signature)] for every agent tool call (ActionEvent)."""
     out = []
     for idx, e in enumerate(events):
-        if e.get("source") == "agent" and e.get("action") and e["action"] not in ("system", "message_noop"):
-            sig = e["action"] + "|" + json.dumps(e.get("args", {}), sort_keys=True)[:400]
+        if e.get("kind") == "ActionEvent":
+            sig = str(e.get("tool_name")) + "|" + json.dumps(e.get("action"), sort_keys=True, default=str)[:400]
             out.append((idx, sig))
     return out
 
 
-def classify(events, meta, ev, agent_log):
+def silent_truncation(prompt_toks, ctx):
+    """Ollama silently drops old tokens when the prompt exceeds num_ctx: the reported prompt size
+    then falls sharply (or sits at the limit). Returns (call_index, evidence) or None."""
+    for i in range(1, len(prompt_toks)):
+        if prompt_toks[i] < 0.8 * prompt_toks[i - 1]:
+            return i, f"prompt_tokens dropped {prompt_toks[i-1]} -> {prompt_toks[i]} at LLM call {i} (ctx={ctx}): history silently truncated"
+    for i, t in enumerate(prompt_toks):
+        if t >= 0.97 * ctx:
+            return i, f"prompt_tokens={t} at LLM call {i} is at the {ctx}-token context limit"
+    return None
+
+
+def classify(events, meta, ev, agent_log, prompt_toks=(), ctx=8192):
     """Return (label, step_idx, evidence). Order matters: strongest signals first."""
     acts = agent_actions(events)
+    st = silent_truncation(list(prompt_toks), ctx)
+    if st:
+        return "context_truncation_silent", st[0], st[1]
+    last = events[-1] if events else {}
+    if last.get("kind") == "MessageEvent" and last.get("source") == "agent" and meta.get("patch_bytes", 0) == 0:
+        return "premature_stop_no_tool_call", len(events) - 1, "agent ended its turn with prose instead of a tool call and no patch"
     # 1. loop: same action >=3x consecutively or A/B alternation
     sigs = [s for _, s in acts]
     for i in range(len(sigs) - 2):
@@ -92,7 +111,7 @@ def classify(events, meta, ev, agent_log):
 
 
 def proxy_stats(log_path: Path):
-    stats = defaultdict(lambda: {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0})
+    stats = defaultdict(lambda: {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0, "ptoks": []})
     if log_path.exists():
         for line in log_path.read_text().splitlines():
             try:
@@ -104,6 +123,7 @@ def proxy_stats(log_path: Path):
             s["completion"] += r.get("completion_tokens", 0)
             s["latency"] += r.get("latency_s", 0)
             s["calls"] += 1
+            s["ptoks"].append(r.get("prompt_tokens", 0))
     return stats
 
 
@@ -126,12 +146,13 @@ def main():
             ev = json.loads((d / "eval.json").read_text()) if (d / "eval.json").exists() else {}
             events = load_events(d / "trajectory")
             steps = len(agent_actions(events))
-            st = stats.get(f"{cond}/{d.name}", {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0})
+            st = stats.get(f"{cond}/{d.name}", {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0, "ptoks": []})
             resolved = bool(ev.get("resolved"))
-            per.append({"resolved": resolved, "steps": steps, "wall": meta["wall_seconds"], **st})
+            per.append({"resolved": resolved, "steps": steps, "wall": meta["wall_seconds"], **{k: v for k, v in st.items() if k != "ptoks"}})
             if not resolved:
                 log = (d / "agent.log").read_text(errors="ignore") if (d / "agent.log").exists() else ""
-                label, step, evidence = classify(events, meta, ev, log)
+                ctx = 16384 if "16k" in cond else 8192
+                label, step, evidence = classify(events, meta, ev, log, st["ptoks"], ctx)
                 rows.append({"condition": cond, "instance_id": d.name, "auto_label": label,
                              "step_index": step, "evidence": evidence,
                              "evidence_link": f"results/{cond}/{d.name}/", "manual_label": ""})

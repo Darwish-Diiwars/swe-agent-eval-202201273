@@ -20,3 +20,10 @@
 [12/18/26 13:21:46] WARNING  LLM generated malformed function call: agent.py:699
                              Missing required parameters for                    
                              function 'think': {'thought'}                      
+[12/18/26 13:25:21] WARNING  LLM generated malformed function call: agent.py:699
+                             Parameter 'security_risk' is not                   
+                             allowed for function 'think'. Allowed              
+                             parameters: {'thought', 'summary'}                 
+[12/18/26 13:28:56] WARNING  LLM generated malformed function call: agent.py:699
+                             Missing required parameters for                    
+                             function 'think': {'thought'}                      
