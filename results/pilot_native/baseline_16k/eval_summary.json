@@ -1,0 +1,29 @@
+{
+  "live-1": {
+    "instance_id": "live-1",
+    "condition": "baseline_16k",
+    "patch_applied": true,
+    "f2p_passed": false,
+    "p2p_passed": null,
+    "resolved": false,
+    "note": "test patch conflicts with model patch (agent edited tests?)"
+  },
+  "live-2": {
+    "instance_id": "live-2",
+    "condition": "baseline_16k",
+    "patch_applied": false,
+    "f2p_passed": false,
+    "p2p_passed": null,
+    "resolved": false,
+    "note": "empty or missing patch"
+  },
+  "live-3": {
+    "instance_id": "live-3",
+    "condition": "baseline_16k",
+    "patch_applied": false,
+    "f2p_passed": false,
+    "p2p_passed": null,
+    "resolved": false,
+    "note": "empty or missing patch"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "instance_id": "live-2",
+  "track": "live",
+  "condition": "baseline_16k",
+  "wall_seconds": 421.8,
+  "returncode": 0,
+  "timed_out": false,
+  "patch_bytes": 0,
+  "max_iterations": 10,
+  "model": "openai/qwen25coder7b-16k"
+}

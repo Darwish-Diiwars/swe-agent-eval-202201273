@@ -1,0 +1,10 @@
+You are working in a git repository checked out at the buggy commit. Resolve the following GitHub issue by editing the source code (NOT the tests). First reproduce the bug, then fix it, then re-run the relevant tests. Do not ask questions; work autonomously and finish when the fix is in place.
+
+### ISSUE
+Fix falsy BaseException instances being ignored by logger.opt(exception=...)
+
+In `loguru/_logger.py`, `_log()` checks `if exception:` before `isinstance(exception, BaseException)`. When a `BaseException` subclass defines `__bool__` returning `False` (or `__len__` returning `0`), passing it explicitly via `logger.opt(exception=exc)` evaluates as falsy and silently drops the exception and traceback (`record["exception"]` becomes `None`).
+
+This checks `isinstance(exception, BaseException)` before `elif exception:` (mirroring the falsy-exception handling fixed for chained exceptions in #1567), while keeping `False`, `None`, `()`, `True`, and `exc_info` tuples behaving identically, and adds unit tests in `tests/test_opt.py`.
+
+AI disclosure: prepared with Gemini (AI-assisted); I reviewed the diff and ran the full test suite (`pytest`: 1,773 passed, 52 skipped; `tests/typesafety`: 50 passed) and `ruff check`.

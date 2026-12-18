@@ -1,0 +1,15 @@
+diff --git a/repro.py b/repro.py
+new file mode 100644
+index 0000000..0c372f7
+--- /dev/null
++++ b/repro.py
+@@ -0,0 +1,8 @@
++from loguru import logger
++
++for r in ["1 EB", "1EB", "1EiB", "1PB"]:
++    try:
++        logger.add("app.log", rotation=r)
++        print(repr(r), "ok")
++    except Exception as e:
++        print(repr(r), type(e).__name__ + ":", e)
+\ No newline at end of file

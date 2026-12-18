@@ -1,0 +1,4 @@
+$ git apply model.patch -> rc=0
+
+$ git apply test.patch -> rc=1
+error: tests/test_string_parsers.py: already exists in working directory
