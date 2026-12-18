@@ -5,7 +5,11 @@
   "temperature": 0.0,
   "max_iterations": 10,
   "timeout_seconds": 2700,
-  "command": ["{python}", "{root}/harness/openhands_runner.py", "--workspace", "{workspace}", "--prompt-file", "{prompt_file}", "--max-iter", "{max_iter}", "--traj-dir", "{trajectory_dir}"],
+  "command": [
+    "bash",
+    "-c",
+    "mkdir -p {trajectory_dir} && docker run --rm --network host --user $(id -u):$(id -g) -e HOME=/tmp -e USER=agent -e LLM_MODEL -e LLM_BASE_URL -e LLM_API_KEY -e LLM_TEMPERATURE -e LLM_NUM_RETRIES -e LLM_NATIVE_TOOL_CALLING -e LLM_TIMEOUT -e LLM_MAX_OUTPUT -v {root}/harness/openhands_runner.py:/app/openhands_runner.py:ro -v {workspace}:{workspace} -v {prompt_file}:{prompt_file}:ro -v {trajectory_dir}:{trajectory_dir} -w {workspace} swe-agent:1 bash -c 'pip install -q -e . >/dev/null 2>&1; python /app/openhands_runner.py --workspace {workspace} --prompt-file {prompt_file} --max-iter {max_iter} --traj-dir {trajectory_dir}'"
+  ],
   "env": {
     "LLM_MODEL": "{model}",
     "LLM_BASE_URL": "{base_url}",
