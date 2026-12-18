@@ -1,0 +1,9 @@
+{
+  "instance_id": "live-2",
+  "condition": "baseline_16k",
+  "patch_applied": false,
+  "f2p_passed": false,
+  "p2p_passed": null,
+  "resolved": false,
+  "note": "empty or missing patch"
+}
