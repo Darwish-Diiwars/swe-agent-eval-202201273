@@ -1,12 +1,11 @@
 {
-  "_note": "OpenHands headless command template. VERIFY against `python -m openhands.core.main --help` for your installed version; flags/env names have changed between releases. Placeholders: {prompt_file} {max_iter} {workspace}.",
   "model": "openai/qwen25coder7b-8k",
   "base_url": "http://localhost:8000/v1",
   "api_key": "ollama",
   "temperature": 0.0,
-  "max_iterations": 30,
+  "max_iterations": 15,
   "timeout_seconds": 2700,
-  "command": ["python", "-m", "openhands.core.main", "-f", "{prompt_file}", "-i", "{max_iter}"],
+  "command": ["{python}", "{root}/harness/openhands_runner.py", "--workspace", "{workspace}", "--prompt-file", "{prompt_file}", "--max-iter", "{max_iter}", "--traj-dir", "{trajectory_dir}"],
   "env": {
     "LLM_MODEL": "{model}",
     "LLM_BASE_URL": "{base_url}",
@@ -14,9 +13,7 @@
     "LLM_TEMPERATURE": "{temperature}",
     "LLM_NUM_RETRIES": "2",
     "LLM_NATIVE_TOOL_CALLING": "false",
-    "RUNTIME": "docker",
-    "WORKSPACE_BASE": "{workspace}",
-    "WORKSPACE_MOUNT_PATH": "{workspace}",
-    "SAVE_TRAJECTORY_PATH": "{trajectory_dir}"
+    "LLM_TIMEOUT": "900",
+    "LLM_MAX_OUTPUT": "512"
   }
 }

@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -81,9 +82,12 @@ def main():
     ap.add_argument("--condition", required=True, help="e.g. baseline_8k, baseline_16k, intervention_8k")
     ap.add_argument("--config", default=str(ROOT / "harness" / "agent_config.json"))
     ap.add_argument("--only", nargs="*", help="run only these instance ids")
+    ap.add_argument("--model", help="override model in config, e.g. openai/qwen25coder7b-16k")
     args = ap.parse_args()
 
     cfg = json.loads(Path(args.config).read_text())
+    if args.model:
+        cfg["model"] = args.model
     insts = normalize(ROOT / args.manifest if not Path(args.manifest).is_absolute() else Path(args.manifest))
     if args.only:
         insts = [i for i in insts if i["id"] in args.only]
@@ -105,7 +109,8 @@ def main():
 
         ctx = {"model": cfg["model"], "base_url": cfg["base_url"], "api_key": cfg["api_key"],
                "temperature": cfg["temperature"], "workspace": ws, "prompt_file": prompt_file,
-               "max_iter": cfg["max_iterations"], "trajectory_dir": traj_dir}
+               "max_iter": cfg["max_iterations"], "trajectory_dir": traj_dir,
+               "python": sys.executable, "root": ROOT}
         cmd = [fill(c, ctx) for c in cfg["command"]]
         env = {**os.environ, **{k: fill(v, ctx) for k, v in cfg["env"].items()}}
 

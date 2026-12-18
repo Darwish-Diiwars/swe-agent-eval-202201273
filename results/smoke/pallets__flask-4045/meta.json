@@ -1,0 +1,11 @@
+{
+  "instance_id": "pallets__flask-4045",
+  "track": "benchmark",
+  "condition": "smoke",
+  "wall_seconds": 995.0,
+  "returncode": 0,
+  "timed_out": false,
+  "patch_bytes": 0,
+  "max_iterations": 5,
+  "model": "openai/qwen25coder7b-8k"
+}

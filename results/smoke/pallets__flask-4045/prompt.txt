@@ -1,0 +1,6 @@
+You are working in a git repository checked out at the buggy commit. Resolve the following GitHub issue by editing the source code (NOT the tests). First reproduce the bug, then fix it, then re-run the relevant tests. Do not ask questions; work autonomously and finish when the fix is in place.
+
+### ISSUE
+Raise error when blueprint name contains a dot
+This is required since every dot is now significant since blueprints can be nested. An error was already added for endpoint names in 1.0, but should have been added for this as well.
+
