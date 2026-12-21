@@ -49,5 +49,33 @@ services:
 
 
 
+  # Runs ONE agent task inside the sandbox image. Usage (from harness/):
+  #   TASK_WS=... TASK_PROMPT=... TASK_TRAJ=... docker compose --profile agent run --rm agent
+  # The reported experiments launched the same image through harness/run_agent.py (docker run --network host).
+  agent:
+    image: swe-agent:1
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    profiles: ["agent"]
+    network_mode: host
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - HOME=/tmp
+      - USER=agent
+      - LLM_MODEL=${LLM_MODEL:-openai/qwen25coder7b-16k}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://localhost:8000/v1}
+      - LLM_API_KEY=ollama
+      - LLM_TEMPERATURE=0
+      - LLM_NATIVE_TOOL_CALLING=0
+      - LLM_MAX_OUTPUT=512
+    volumes:
+      - ./openhands_runner.py:/app/openhands_runner.py:ro
+      - ${TASK_WS}:${TASK_WS}
+      - ${TASK_PROMPT}:${TASK_PROMPT}:ro
+      - ${TASK_TRAJ}:${TASK_TRAJ}
+    working_dir: ${TASK_WS}
+    command: ["bash","-c","pip install -q -e . >/dev/null 2>&1; python /app/openhands_runner.py --workspace ${TASK_WS} --prompt-file ${TASK_PROMPT} --max-iter 10 --traj-dir ${TASK_TRAJ}"]
+
 volumes:
   ollama_models:
