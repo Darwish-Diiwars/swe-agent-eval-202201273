@@ -1,0 +1,9 @@
+{
+  "instance_id": "pytest-dev__pytest-5413",
+  "condition": "intervention_16k",
+  "patch_applied": true,
+  "f2p_passed": false,
+  "p2p_passed": null,
+  "resolved": false,
+  "note": ""
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "condition": "baseline_16k",
+    "n": 4,
+    "pass@1": "0/4 (0%)",
+    "mean_steps": 6.8,
+    "prompt_tokens": 360005,
+    "completion_tokens": 4429,
+    "mean_wall_s": 1534.2,
+    "llm_calls": 34
+  },
+  {
+    "condition": "intervention_16k",
+    "n": 4,
+    "pass@1": "0/4 (0%)",
+    "mean_steps": 8.2,
+    "prompt_tokens": 330440,
+    "completion_tokens": 3993,
+    "mean_wall_s": 825.5,
+    "llm_calls": 34
+  },
+  {
+    "condition": "baseline_8k",
+    "n": 1,
+    "pass@1": "0/1 (0%)",
+    "mean_steps": 10.0,
+    "prompt_tokens": 68794,
+    "completion_tokens": 1092,
+    "mean_wall_s": 1069.9,
+    "llm_calls": 10
+  }
+]

@@ -1,0 +1,36 @@
+[FAIL] live-1  
+[FAIL] live-2  empty or missing patch
+[miss] live-3 has no run artifacts
+[miss] live-4 has no run artifacts
+
+Resolved 0/2
+[FAIL] pytest-dev__pytest-5413  
+[FAIL] pylint-dev__pylint-7080  empty or missing patch
+[miss] pytest-dev__pytest-8365 has no run artifacts
+[miss] pallets__flask-4045 has no run artifacts
+
+Resolved 0/4
+[FAIL] live-1  
+[FAIL] live-2  empty or missing patch
+[miss] live-3 has no run artifacts
+[miss] live-4 has no run artifacts
+
+Resolved 0/2
+[FAIL] pytest-dev__pytest-5413  
+[FAIL] pylint-dev__pylint-7080  empty or missing patch
+[miss] pytest-dev__pytest-8365 has no run artifacts
+[miss] pallets__flask-4045 has no run artifacts
+
+Resolved 0/4
+[FAIL] live-1  
+[miss] live-2 has no run artifacts
+[miss] live-3 has no run artifacts
+[miss] live-4 has no run artifacts
+
+Resolved 0/1
+[miss] pytest-dev__pytest-5413 has no run artifacts
+[miss] pylint-dev__pylint-7080 has no run artifacts
+[miss] pytest-dev__pytest-8365 has no run artifacts
+[miss] pallets__flask-4045 has no run artifacts
+
+Resolved 0/1

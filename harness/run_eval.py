@@ -102,7 +102,7 @@ def evaluate(item, condition, install_cmd, p2p_cap, pyver):
         log.append(f"$ {cmd} -> rc={rc}\n{o[-3000:]}")
 
     def pytest(ids):
-        return run([py, "-m", "pytest", "-q", "-x", "--no-header", "-p", "no:cacheprovider", *ids], cwd=ws)
+        return run([py, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *ids], cwd=ws)
 
     rc, o = pytest(item["must_pass"]) if item["must_pass"] else (1, "no tests listed")
     log.append(f"$ pytest FAIL_TO_PASS -> rc={rc}\n{o[-4000:]}")

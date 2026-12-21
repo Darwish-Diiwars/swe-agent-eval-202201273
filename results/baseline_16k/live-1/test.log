@@ -9,24 +9,12 @@ Activate with: source harness/work/eval/baseline_16k/live-1/.evalvenv/bin/activa
 
 $ uv pip install -p "/home/darwish/swe-agent-eval-202201273/harness/work/eval/baseline_16k/live-1/.evalvenv/bin/python" -e '.[dev]' -> rc=0
 Using Python 3.11.18 environment at: .evalvenv
-Resolved 80 packages in 6.01s
+Resolved 80 packages in 1.24s
    Building loguru @ file:///home/darwish/swe-agent-eval-202201273/harness/work/eval/baseline_16k/live-1
       Built loguru @ file:///home/darwish/swe-agent-eval-202201273/harness/work/eval/baseline_16k/live-1
-Downloading chardet (1.6MiB)
-Downloading babel (10.5MiB)
-Downloading virtualenv (2.9MiB)
-Downloading sphinx-rtd-theme (7.3MiB)
-Downloading sphinx (3.4MiB)
-Downloading mypy (12.6MiB)
- Downloaded chardet
- Downloaded virtualenv
- Downloaded sphinx
- Downloaded sphinx-rtd-theme
- Downloaded babel
- Downloaded mypy
-Prepared 51 packages in 1m 06s
-Uninstalled 1 package in 4ms
-Installed 76 packages in 476ms
+Prepared 3 packages in 223ms
+Uninstalled 1 package in 2ms
+Installed 76 packages in 352ms
  + alabaster==1.0.0
  + babel==2.19.0
  + backports-tarfile==1.2.0
@@ -42,7 +30,7 @@ Installed 76 packages in 476ms
  + cryptography==51.0.1
  + distlib==0.4.5
  + docutils==0.21.2
- + filelock==4.6.2
+ + filelock==4.7.0
  + freezegun==1.5.0
  + id==1.6.1
  + identify==2.6.20
@@ -77,7 +65,7 @@ Installed 76 packages in 476ms
  + pytest==8.3.2
  + pytest-cov==6.2.1
  + python-dateutil==4.0.0
- + python-discovery==1.9.14
+ + python-discovery==1.9.15
  + pyyaml==6.0.5
  + readme-renderer==46.0
  + requests==2.34.2
@@ -243,4 +231,4 @@ loguru/_string_parsers.py:135: ValueError
 =========================== short test summary info ============================
 FAILED tests/test_string_parsers.py::test_parse_size[1.5e1EB-1.5e+19] - Value...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 15 passed in 0.13s
+1 failed, 15 passed in 0.09s

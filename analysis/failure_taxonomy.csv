@@ -1,0 +1,10 @@
+condition,instance_id,auto_label,step_index,evidence,evidence_link,manual_label
+baseline_16k,live-1,infinite_loop,8,A/B alternation from step 8,results/baseline_16k/live-1/,
+baseline_16k,live-2,context_truncation_silent,1,prompt_tokens dropped 14623 -> 7727 at LLM call 1 (ctx=16384): history silently truncated,results/baseline_16k/live-2/,
+baseline_16k,pylint-dev__pylint-7080,context_truncation_silent,1,prompt_tokens dropped 15173 -> 10302 at LLM call 1 (ctx=16384): history silently truncated,results/baseline_16k/pylint-dev__pylint-7080/,
+baseline_16k,pytest-dev__pytest-5413,infinite_loop,8,"identical action x3 starting at step 8: file_editor|{""command"": ""str_replace"", ""file_text"": null, ""insert_line"": null, ""kind"": ""FileEditorAction"", ""new_str"": ""i",results/baseline_16k/pytest-dev__pytest-5413/,
+intervention_16k,live-1,infinite_loop,12,"identical action x3 starting at step 12: file_editor|{""command"": ""view"", ""file_text"": null, ""insert_line"": null, ""kind"": ""FileEditorAction"", ""new_str"": null, ""ol",results/intervention_16k/live-1/,
+intervention_16k,live-2,premature_stop_no_tool_call,8,agent ended its turn with prose instead of a tool call and no patch,results/intervention_16k/live-2/,
+intervention_16k,pylint-dev__pylint-7080,context_truncation_silent,2,prompt_tokens dropped 16224 -> 7466 at LLM call 2 (ctx=16384): history silently truncated,results/intervention_16k/pylint-dev__pylint-7080/,
+intervention_16k,pytest-dev__pytest-5413,infinite_loop,8,"identical action x3 starting at step 8: file_editor|{""command"": ""str_replace"", ""file_text"": null, ""insert_line"": null, ""kind"": ""FileEditorAction"", ""new_str"": ""i",results/intervention_16k/pytest-dev__pytest-5413/,
+baseline_8k,live-1,context_truncation_silent,2,prompt_tokens dropped 8144 -> 5914 at LLM call 2 (ctx=8192): history silently truncated,results/baseline_8k/live-1/,
