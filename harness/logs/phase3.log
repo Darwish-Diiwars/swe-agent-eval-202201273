@@ -6,3 +6,20 @@
        done in 906s, patch=383 bytes, rc=0, timeout=False
 [run ] live-2 (intervention_16k)
        done in 170s, patch=0 bytes, rc=0, timeout=False
+[run ] pytest-dev__pytest-5413 (baseline_16k)
+       done in 942s, patch=557 bytes, rc=0, timeout=False
+[run ] pylint-dev__pylint-7080 (baseline_16k)
+Traceback (most recent call last):
+  File "/home/darwish/swe-agent-eval-202201273/harness/run_agent.py", line 143, in <module>
+    main()
+  File "/home/darwish/swe-agent-eval-202201273/harness/run_agent.py", line 105, in main
+    ws = prepare_workspace(inst)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/darwish/swe-agent-eval-202201273/harness/run_agent.py", line 50, in prepare_workspace
+    sh(["git", "clone", "--quiet", inst["repo_url"], str(cache)])
+  File "/home/darwish/swe-agent-eval-202201273/harness/run_agent.py", line 30, in sh
+    return subprocess.run(cmd, cwd=cwd, check=check, text=True, capture_output=True, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/darwish/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'clone', '--quiet', 'https://github.com/pylint-dev/pylint.git', '/home/darwish/swe-agent-eval-202201273/harness/work/cache/pylint-dev__pylint']' returned non-zero exit status 128.

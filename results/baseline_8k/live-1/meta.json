@@ -1,0 +1,11 @@
+{
+  "instance_id": "live-1",
+  "track": "live",
+  "condition": "baseline_8k",
+  "wall_seconds": 1069.9,
+  "returncode": 0,
+  "timed_out": false,
+  "patch_bytes": 433,
+  "max_iterations": 10,
+  "model": "openai/qwen25coder7b-8k"
+}
