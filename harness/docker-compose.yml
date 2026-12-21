@@ -47,5 +47,7 @@ services:
     volumes: ["./logs:/logs"]
     depends_on: [ollama]
 
+
+
 volumes:
   ollama_models:
