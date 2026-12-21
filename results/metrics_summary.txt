@@ -1,0 +1,5 @@
+condition             n       pass@1   steps  prompt_tok  compl_tok   wall_s
+baseline_16k          4     0/4 (0%)     6.8      360005       4429   1534.2
+intervention_16k      4     0/4 (0%)     8.2      330440       3993    825.5
+baseline_8k           1     0/1 (0%)    10.0       68794       1092   1069.9
+(output of: python analysis/parse_trajectories.py --conditions baseline_16k intervention_16k baseline_8k, run before finalize_layout.sh)
