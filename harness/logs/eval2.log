@@ -1,0 +1,12 @@
+[FAIL] pytest-dev__pytest-5413  
+[FAIL] pylint-dev__pylint-7080  empty or missing patch
+[miss] pytest-dev__pytest-8365 has no run artifacts
+[miss] pallets__flask-4045 has no run artifacts
+
+Resolved 0/4
+[FAIL] pytest-dev__pytest-5413  
+[FAIL] pylint-dev__pylint-7080  empty or missing patch
+[miss] pytest-dev__pytest-8365 has no run artifacts
+[miss] pallets__flask-4045 has no run artifacts
+
+Resolved 0/4

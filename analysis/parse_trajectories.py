@@ -54,22 +54,24 @@ def agent_actions(events):
     return out
 
 
-def silent_truncation(prompt_toks, ctx):
-    """Ollama silently drops old tokens when the prompt exceeds num_ctx: the reported prompt size
-    then falls sharply (or sits at the limit). Returns (call_index, evidence) or None."""
+def silent_truncation(prompt_toks, ctx, nmsgs=()):
+    """Ollama silently drops old tokens when the prompt exceeds num_ctx. Signature: the number of messages in the
+    request GREW but the reported prompt size fell sharply (a bare token drop is not enough: it can come from a
+    mis-attributed call). Also flags a prompt sitting at the context limit."""
     for i in range(1, len(prompt_toks)):
-        if prompt_toks[i] < 0.8 * prompt_toks[i - 1]:
-            return i, f"prompt_tokens dropped {prompt_toks[i-1]} -> {prompt_toks[i]} at LLM call {i} (ctx={ctx}): history silently truncated"
+        grew = (not nmsgs) or (i < len(nmsgs) and nmsgs[i] is not None and nmsgs[i - 1] is not None and nmsgs[i] > nmsgs[i - 1])
+        if grew and prompt_toks[i] < 0.8 * prompt_toks[i - 1]:
+            return i, f"prompt_tokens dropped {prompt_toks[i-1]} -> {prompt_toks[i]} at LLM call {i} while messages grew (ctx={ctx}): history truncated"
     for i, t in enumerate(prompt_toks):
         if t >= 0.97 * ctx:
             return i, f"prompt_tokens={t} at LLM call {i} is at the {ctx}-token context limit"
     return None
 
 
-def classify(events, meta, ev, agent_log, prompt_toks=(), ctx=8192):
+def classify(events, meta, ev, agent_log, prompt_toks=(), ctx=8192, nmsgs=()):
     """Return (label, step_idx, evidence). Order matters: strongest signals first."""
     acts = agent_actions(events)
-    st = silent_truncation(list(prompt_toks), ctx)
+    st = silent_truncation(list(prompt_toks), ctx, list(nmsgs))
     if st:
         return "context_truncation_silent", st[0], st[1]
     last = events[-1] if events else {}
@@ -111,19 +113,28 @@ def classify(events, meta, ev, agent_log, prompt_toks=(), ctx=8192):
 
 
 def proxy_stats(log_path: Path):
-    stats = defaultdict(lambda: {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0, "ptoks": []})
+    """Per-run token/latency totals from the proxy log. The harness tags each call with the CURRENT instance, so a
+    call still in flight when a run times out is logged under the NEXT instance. Such a call continues the previous
+    run's conversation (n_messages == previous + 2; a new run always starts at 2), so it is re-attributed."""
+    stats = defaultdict(lambda: {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0, "ptoks": [], "nmsgs": []})
+    prev_key, prev_n = None, None
     if log_path.exists():
         for line in log_path.read_text().splitlines():
             try:
                 r = json.loads(line)
             except Exception:
                 continue
-            s = stats[r.get("instance", "unknown")]
-            s["prompt"] += r.get("prompt_tokens", 0)
-            s["completion"] += r.get("completion_tokens", 0)
-            s["latency"] += r.get("latency_s", 0)
-            s["calls"] += 1
-            s["ptoks"].append(r.get("prompt_tokens", 0))
+            key, n = r.get("instance", "unknown"), r.get("n_messages")
+            if key != prev_key and prev_key is not None and n is not None and prev_n is not None and n > 2 and n == prev_n + 2:
+                key = prev_key
+            prev_key, prev_n = key, n
+            s_ = stats[key]
+            s_["prompt"] += r.get("prompt_tokens", 0)
+            s_["completion"] += r.get("completion_tokens", 0)
+            s_["latency"] += r.get("latency_s", 0)
+            s_["calls"] += 1
+            s_["ptoks"].append(r.get("prompt_tokens", 0))
+            s_["nmsgs"].append(n)
     return stats
 
 
@@ -146,13 +157,13 @@ def main():
             ev = json.loads((d / "eval.json").read_text()) if (d / "eval.json").exists() else {}
             events = load_events(d / "trajectory")
             steps = len(agent_actions(events))
-            st = stats.get(f"{cond}/{d.name}", {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0, "ptoks": []})
+            st = stats.get(f"{cond}/{d.name}", {"prompt": 0, "completion": 0, "latency": 0.0, "calls": 0, "ptoks": [], "nmsgs": []})
             resolved = bool(ev.get("resolved"))
-            per.append({"resolved": resolved, "steps": steps, "wall": meta["wall_seconds"], **{k: v for k, v in st.items() if k != "ptoks"}})
+            per.append({"resolved": resolved, "steps": steps, "wall": meta["wall_seconds"], **{k: v for k, v in st.items() if k not in ("ptoks", "nmsgs")}})
             if not resolved:
                 log = (d / "agent.log").read_text(errors="ignore") if (d / "agent.log").exists() else ""
                 ctx = 16384 if "16k" in cond else 8192
-                label, step, evidence = classify(events, meta, ev, log, st["ptoks"], ctx)
+                label, step, evidence = classify(events, meta, ev, log, st["ptoks"], ctx, st["nmsgs"])
                 rows.append({"condition": cond, "instance_id": d.name, "auto_label": label,
                              "step_index": step, "evidence": evidence,
                              "evidence_link": f"results/{cond}/{d.name}/", "manual_label": ""})

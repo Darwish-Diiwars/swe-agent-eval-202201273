@@ -9,12 +9,12 @@ Activate with: source harness/work/eval/intervention_16k/pytest-dev__pytest-5413
 
 $ uv pip install -p "/home/darwish/swe-agent-eval-202201273/harness/work/eval/intervention_16k/pytest-dev__pytest-5413/.evalvenv/bin/python" -e '.[testing]' -> rc=0
 Using Python 3.9.25 environment at: .evalvenv
-Resolved 22 packages in 1.37s
+Resolved 22 packages in 861ms
    Building pytest @ file:///home/darwish/swe-agent-eval-202201273/harness/work/eval/intervention_16k/pytest-dev__pytest-5413
       Built pytest @ file:///home/darwish/swe-agent-eval-202201273/harness/work/eval/intervention_16k/pytest-dev__pytest-5413
-Prepared 1 package in 699ms
-Uninstalled 2 packages in 2ms
-Installed 19 packages in 25ms
+Prepared 1 package in 445ms
+Uninstalled 2 packages in 1ms
+Installed 19 packages in 11ms
  + argcomplete==3.7.0
  + atomicwrites==1.4.1
  + attrs==26.1.0
@@ -37,9 +37,20 @@ Installed 19 packages in 25ms
  + wcwidth==0.9.6
  + zipp==3.23.1
 
-$ pytest FAIL_TO_PASS -> rc=4
-ERROR: usage: pytest.py [options] [file_or_dir] [file_or_dir] [...]
-pytest.py: error: unrecognized arguments: --no-header
-  inifile: /home/darwish/swe-agent-eval-202201273/harness/work/eval/intervention_16k/pytest-dev__pytest-5413/tox.ini
-  rootdir: /home/darwish/swe-agent-eval-202201273/harness/work/eval/intervention_16k/pytest-dev__pytest-5413
+$ pytest FAIL_TO_PASS -> rc=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________________ test_excinfo_repr_str _____________________________
 
+    def test_excinfo_repr_str():
+        excinfo = pytest.raises(ValueError, h)
+        assert repr(excinfo) == "<ExceptionInfo ValueError tblen=4>"
+>       assert str(excinfo) == "<ExceptionInfo ValueError tblen=4>"
+E       AssertionError: assert '/home/darwis...8: ValueError' == '<ExceptionInf...rror tblen=4>'
+E         - /home/darwish/swe-agent-eval-202201273/harness/work/eval/intervention_16k/pytest-dev__pytest-5413/testing/code/test_excinfo.py:98: ValueError
+E         + <ExceptionInfo ValueError tblen=4>
+
+testing/code/test_excinfo.py:339: AssertionError
+=========================== short test summary info ============================
+FAILED testing/code/test_excinfo.py::test_excinfo_repr_str - AssertionError: ...
+1 failed in 1.34 seconds
