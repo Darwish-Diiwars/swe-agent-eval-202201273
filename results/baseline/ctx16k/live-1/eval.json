@@ -1,6 +1,6 @@
 {
   "instance_id": "live-1",
-  "condition": "baseline_16k",
+  "condition": "baseline/ctx16k",
   "patch_applied": true,
   "f2p_passed": false,
   "p2p_passed": null,

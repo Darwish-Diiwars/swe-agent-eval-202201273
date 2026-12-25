@@ -86,6 +86,14 @@ def main():
     ap.add_argument("--base-url", help="override LLM base_url (e.g. second proxy on :8001)")
     args = ap.parse_args()
 
+    condition_aliases = {
+        "baseline_16k": "baseline/ctx16k",
+        "baseline_8k": "baseline/ctx8k",
+        "intervention_16k": "intervention/ctx16k",
+        "intervention_8k": "intervention/ctx8k",
+    }
+    result_condition = condition_aliases.get(args.condition, args.condition)
+
     cfg = json.loads(Path(args.config).read_text())
     if args.model:
         cfg["model"] = args.model
@@ -96,7 +104,7 @@ def main():
         insts = [i for i in insts if i["id"] in args.only]
 
     for inst in insts:
-        out = ROOT / "results" / args.condition / inst["id"]
+        out = ROOT / "results" / result_condition / inst["id"]
         if (out / "meta.json").exists():
             print(f"[skip] {inst['id']} already done")
             continue

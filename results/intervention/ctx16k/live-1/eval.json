@@ -1,6 +1,6 @@
 {
   "instance_id": "live-1",
-  "condition": "intervention_16k",
+  "condition": "intervention/ctx16k",
   "patch_applied": true,
   "f2p_passed": false,
   "p2p_passed": null,

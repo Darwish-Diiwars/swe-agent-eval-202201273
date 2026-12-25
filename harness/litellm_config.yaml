@@ -1,0 +1,12 @@
+model_list:
+  - model_name: openai/qwen25coder7b-8k
+    litellm_params:
+      model: ollama_chat/qwen25coder7b-8k
+      api_base: http://ollama:11434
+  - model_name: openai/qwen25coder7b-16k
+    litellm_params:
+      model: ollama_chat/qwen25coder7b-16k
+      api_base: http://ollama:11434
+
+general_settings:
+  disable_spend_logs: true

@@ -147,7 +147,14 @@ def main():
     stats = proxy_stats(Path(args.proxy_log))
     rows, table = [], []
     for cond in args.conditions:
-        cdir = ROOT / "results" / cond
+        aliases = {
+            "baseline_16k": "baseline/ctx16k",
+            "baseline_8k": "baseline/ctx8k",
+            "intervention_16k": "intervention/ctx16k",
+            "intervention_8k": "intervention/ctx8k",
+        }
+        resolved_cond = aliases.get(cond, cond)
+        cdir = ROOT / "results" / resolved_cond
         per = []
         for d in sorted(p for p in cdir.iterdir() if p.is_dir()):
             meta_f = d / "meta.json"
@@ -166,7 +173,7 @@ def main():
                 label, step, evidence = classify(events, meta, ev, log, st["ptoks"], ctx, st["nmsgs"])
                 rows.append({"condition": cond, "instance_id": d.name, "auto_label": label,
                              "step_index": step, "evidence": evidence,
-                             "evidence_link": f"results/{cond}/{d.name}/", "manual_label": ""})
+                             "evidence_link": f"results/{resolved_cond}/{d.name}/", "manual_label": ""})
         n = len(per)
         if n:
             table.append({

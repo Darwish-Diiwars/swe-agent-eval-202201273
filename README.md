@@ -6,7 +6,7 @@ Author: Mohamed Osama Mahmoud Darwish, ID 202201273.
 
 ## Layout
 - `manifests/`: `sample_benchmark.py` (ID-seeded sampler), `assigned_instances.json`, `make_live_manifest.py`, `live_repo_manifest.json`, `live_patches/`
-- `harness/`: `Dockerfile.agent` (agent sandbox), `openhands_runner.py` (SDK v1 headless runner), `run_agent.py`, `run_eval.py`, `agent_config.json`, `Modelfile` (= 16K), `Modelfile.8k`, `Modelfile.16k`, `docker-compose.yml`, `run_all.sh`, `fingerprint.sh`, `finalize_layout.sh`
+- `harness/`: `Dockerfile.agent` (agent sandbox), `openhands_runner.py` (SDK v1 headless runner), `run_agent.py`, `run_eval.py`, `agent_config.json`, `Modelfile` (= 16K), `Modelfile.8k`, `Modelfile.16k`, `litellm_config.yaml`, `docker-compose.yml`, `run_all.sh`, `fingerprint.sh`, `finalize_layout.sh`
 - `intervention/`: Track B proxy (`proxy.py`, `middleware.py`, `tests/`)
 - `analysis/`: `parse_trajectories.py`, `apply_manual_labels.py`, `failure_taxonomy.csv`, `make_architecture_figure.py`
 - `results/baseline/ctx8k`, `results/baseline/ctx16k`, `results/intervention/ctx16k`: per run `trajectory/events.json`, `model.patch`, `test.log`, `eval.json`, `meta.json`

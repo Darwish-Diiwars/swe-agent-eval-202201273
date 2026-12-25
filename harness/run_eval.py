@@ -126,6 +126,14 @@ def main():
     ap.add_argument("--python", default="3.9", help="Python for the eval venv (old pytest/pylint need <=3.9)")
     args = ap.parse_args()
 
+    condition_aliases = {
+        "baseline_16k": "baseline/ctx16k",
+        "baseline_8k": "baseline/ctx8k",
+        "intervention_16k": "intervention/ctx16k",
+        "intervention_8k": "intervention/ctx8k",
+    }
+    args.condition = condition_aliases.get(args.condition, args.condition)
+
     mp = Path(args.manifest)
     items = load(mp if mp.is_absolute() else ROOT / mp)
     summary_path = ROOT / "results" / args.condition / "eval_summary.json"
