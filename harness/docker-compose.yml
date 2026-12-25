@@ -61,7 +61,9 @@ services:
 
 
   # Runs ONE agent task inside the sandbox image. Usage (from harness/):
-  #   TASK_WS=... TASK_PROMPT=... TASK_TRAJ=... docker compose --profile agent run --rm agent
+  #   TASK_WS=/path/to/checkout TASK_PROMPT=/path/to/prompt.txt TASK_TRAJ=/path/to/trajectory \
+  #     docker compose --profile agent run --rm agent
+  # Defaults below keep Compose configuration valid when only infrastructure services are started.
   # The reported experiments launched the same image through harness/run_agent.py (docker run --network host).
   agent:
     image: swe-agent:1
@@ -82,11 +84,11 @@ services:
       - LLM_MAX_OUTPUT=512
     volumes:
       - ./openhands_runner.py:/app/openhands_runner.py:ro
-      - ${TASK_WS}:${TASK_WS}
-      - ${TASK_PROMPT}:${TASK_PROMPT}:ro
-      - ${TASK_TRAJ}:${TASK_TRAJ}
-    working_dir: ${TASK_WS}
-    command: ["bash","-c","pip install -q -e . >/dev/null 2>&1; python /app/openhands_runner.py --workspace ${TASK_WS} --prompt-file ${TASK_PROMPT} --max-iter 10 --traj-dir ${TASK_TRAJ}"]
+      - ${TASK_WS:-/tmp/swe-agent-workspace}:${TASK_WS:-/tmp/swe-agent-workspace}
+      - ${TASK_PROMPT:-/tmp/swe-agent-prompt.txt}:${TASK_PROMPT:-/tmp/swe-agent-prompt.txt}:ro
+      - ${TASK_TRAJ:-/tmp/swe-agent-trajectory}:${TASK_TRAJ:-/tmp/swe-agent-trajectory}
+    working_dir: ${TASK_WS:-/tmp/swe-agent-workspace}
+    command: ["bash","-c","pip install -q -e . >/dev/null 2>&1; python /app/openhands_runner.py --workspace ${TASK_WS:-/tmp/swe-agent-workspace} --prompt-file ${TASK_PROMPT:-/tmp/swe-agent-prompt.txt} --max-iter 10 --traj-dir ${TASK_TRAJ:-/tmp/swe-agent-trajectory}"]
 
 volumes:
   ollama_models:
